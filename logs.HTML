@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transaction Logs — StockFlow</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg:#0d0d14;--surface:#13131e;--card:#1a1a28;--border:#2a2a40;--border2:#363655;
+      --text:#e8e8f5;--text2:#b0b0cc;--muted:#666688;
+      --font:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+    }
+    body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;}
+    .nav{
+      background:linear-gradient(90deg,#7c3aed,#6366f1,#06b6d4,#10b981,#f59e0b,#f43f5e,#ec4899);
+      height:60px;padding:0 1.75rem;
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:100;
+      box-shadow:0 4px 24px rgba(124,58,237,.5);
+    }
+    .nav-left{display:flex;align-items:center;gap:1.5rem;}
+    .nav-right{display:flex;align-items:center;gap:.75rem;}
+    .logo{display:flex;align-items:center;gap:.5rem;font-size:1.15rem;font-weight:900;color:#fff;letter-spacing:-.4px;}
+    .logo-box{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+    .nav-links{display:flex;gap:.2rem;}
+    .nav-link{padding:.4rem .9rem;border-radius:7px;color:rgba(255,255,255,.75);font-size:.83rem;font-weight:600;transition:all .15s;}
+    .nav-link:hover{background:rgba(255,255,255,.15);color:#fff;}
+    .nav-link.active{background:rgba(255,255,255,.22);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35);}
+    .user-chip{display:flex;align-items:center;gap:.45rem;padding:.28rem .85rem .28rem .38rem;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.28);border-radius:100px;color:#fff;font-size:.79rem;font-weight:600;}
+    .avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#f43f5e);color:#fff;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.4);}
+    .role-tag{font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:.12rem .48rem;border-radius:4px;background:rgba(255,255,255,.22);color:#fff;}
+    .btn-signout{padding:.36rem .85rem;border-radius:7px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.28);color:#fff;font-size:.79rem;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .15s;}
+    .btn-signout:hover{background:rgba(244,63,94,.4);}
+
+    .page{max-width:1100px;margin:0 auto;padding:1.75rem;}
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap;}
+    .page-title{font-size:1.5rem;font-weight:900;letter-spacing:-.5px;background:linear-gradient(135deg,#a78bfa,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .page-sub{color:var(--muted);font-size:.83rem;margin-top:.2rem;}
+    .btn-back{display:inline-flex;align-items:center;gap:.4rem;padding:.48rem .95rem;border-radius:8px;background:var(--card);color:var(--text2);border:1.5px solid var(--border2);font-family:var(--font);font-size:.83rem;font-weight:600;cursor:pointer;transition:all .15s;text-decoration:none;}
+    .btn-back:hover{border-color:#7c3aed;color:#a78bfa;}
+
+    .tcard{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.3);}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;gap:.75rem;flex-wrap:wrap;border-bottom:1.5px solid var(--border);background:rgba(124,58,237,.05);}
+    .toolbar-l{display:flex;gap:.6rem;align-items:center;}
+    .search{position:relative;}
+    .search-ic{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-size:.8rem;pointer-events:none;color:#7c3aed;}
+    .search input{padding:.52rem .9rem .52rem 2.1rem;background:var(--surface);border:1.5px solid var(--border2);border-radius:8px;font-family:var(--font);font-size:.84rem;color:var(--text);outline:none;width:265px;transition:all .18s;}
+    .search input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.2);}
+    .search input::placeholder{color:var(--muted);}
+    .fsel{padding:.52rem .9rem;background:var(--surface);border:1.5px solid var(--border2);border-radius:8px;font-family:var(--font);font-size:.84rem;color:var(--text);outline:none;cursor:pointer;}
+    .fsel:focus{border-color:#7c3aed;}
+    .count{font-size:.8rem;font-weight:700;background:linear-gradient(135deg,#a78bfa,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+    .log-row{display:flex;align-items:flex-start;gap:1rem;padding:.95rem 1.25rem;border-bottom:1px solid rgba(42,42,64,.8);transition:background .12s;}
+    .log-row:last-child{border-bottom:none;}
+    .log-row:hover{background:rgba(124,58,237,.07);}
+    .lbadge{flex-shrink:0;padding:.22rem .62rem;border-radius:7px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-top:1px;border:1.5px solid;}
+    .lb-create   {background:rgba(16,185,129,.12); color:#34d399; border-color:rgba(16,185,129,.3);}
+    .lb-stock_in {background:rgba(6,182,212,.12);  color:#22d3ee; border-color:rgba(6,182,212,.3);}
+    .lb-stock_out{background:rgba(245,158,11,.12); color:#fbbf24; border-color:rgba(245,158,11,.3);}
+    .lb-edit     {background:rgba(99,102,241,.12); color:#818cf8; border-color:rgba(99,102,241,.3);}
+    .lb-delete   {background:rgba(244,63,94,.12);  color:#fb7185; border-color:rgba(244,63,94,.3);}
+    .ltext{flex:1;font-size:.83rem;font-family:'Courier New','Consolas',monospace;color:var(--text2);word-break:break-word;line-height:1.6;}
+    .ltime{font-size:.74rem;color:#8888bb;white-space:nowrap;padding-top:2px;font-weight:600;}
+
+    .empty{padding:4.5rem 2rem;text-align:center;}
+    .empty-ico{font-size:3.5rem;margin-bottom:1rem;display:block;opacity:.4;animation:bob 3s ease-in-out infinite;}
+    @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+    .empty-t{font-weight:800;color:#a78bfa;font-size:1rem;margin-bottom:.35rem;}
+    .empty-s{color:var(--muted);font-size:.84rem;}
+
+    @media(max-width:600px){.page{padding:1rem;}.search input{width:170px;}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-left">
+    <div class="logo"><div class="logo-box">&#128230;</div>StockFlow</div>
+    <div class="nav-links">
+      <a href="/inventory_page" class="nav-link">&#128230; Inventory</a>
+      <a href="/logs_page"      class="nav-link active">&#128203; Logs</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="avatar">{{ user_name[0].upper() if user_name else 'U' }}</div>
+      {{ user_name }}<span class="role-tag">{{ user_role }}</span>
+    </div>
+    <a href="/logout" class="btn-signout">Sign out</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">&#128203; Transaction Logs</div>
+      <div class="page-sub">Every inventory action — colour-coded, timestamped, fully searchable</div>
+    </div>
+    <a href="/inventory_page" class="btn-back">&larr; Back to Inventory</a>
+  </div>
+
+  <div class="tcard">
+    <div class="toolbar">
+      <div class="toolbar-l">
+        <div class="search">
+          <span class="search-ic">&#128269;</span>
+          <input type="text" id="qSearch" placeholder="Search logs..." oninput="filterLogs()"/>
+        </div>
+        <select class="fsel" id="qAction" onchange="filterLogs()">
+          <option value="">All actions</option>
+          <option value="CREATE">+ Create</option>
+          <option value="STOCK_IN">&#8679; Stock In</option>
+          <option value="STOCK_OUT">&#8681; Stock Out</option>
+          <option value="EDIT">&#9998; Edit</option>
+          <option value="DELETE">&#128465; Delete</option>
+        </select>
+      </div>
+      <span class="count" id="logCount">{{ transactions|length }} entr{{ 'y' if transactions|length == 1 else 'ies' }}</span>
+    </div>
+
+    {% if transactions %}
+      {% for entry in transactions %}
+        {% if   'CREATE'    in entry %}{% set action='CREATE'    %}
+        {% elif 'STOCK_IN'  in entry %}{% set action='STOCK_IN'  %}
+        {% elif 'STOCK_OUT' in entry %}{% set action='STOCK_OUT' %}
+        {% elif 'EDIT'      in entry %}{% set action='EDIT'      %}
+        {% elif 'DELETE'    in entry %}{% set action='DELETE'    %}
+        {% else                      %}{% set action=''          %}{% endif %}
+        {% set label=action.replace('_',' ') %}
+        {% set ts=entry[1:20] if entry.startswith('[') else '' %}
+        {% set rest=entry[23:] if entry.startswith('[') else entry %}
+        <div class="log-row" data-action="{{ action }}" data-text="{{ entry|lower }}">
+          <span class="lbadge lb-{{ action|lower }}">{{ label if label else 'LOG' }}</span>
+          <span class="ltext">{{ rest }}</span>
+          <span class="ltime">{{ ts }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        <span class="empty-ico">&#128203;</span>
+        <div class="empty-t">No transactions yet</div>
+        <div class="empty-s">Every stock action will appear here with a colour-coded badge</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function filterLogs(){
+  const q=document.getElementById('qSearch').value.toLowerCase();
+  const a=document.getElementById('qAction').value;
+  let n=0;
+  document.querySelectorAll('.log-row').forEach(r=>{
+    const show=r.dataset.text.includes(q)&&(!a||r.dataset.action===a);
+    r.style.display=show?'flex':'none';
+    if(show)n++;
+  });
+  document.getElementById('logCount').textContent=n+' entr'+(n===1?'y':'ies');
+}
+</script>
+</body>
+</html>

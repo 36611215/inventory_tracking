@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockFlow — Smart Inventory</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --font:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+      --bg:#0d0d14; --card:#1a1a28; --border:#2a2a40;
+    }
+    body{
+      background:var(--bg); color:#e8e8f5; font-family:var(--font);
+      font-size:14px; min-height:100vh; overflow-x:hidden;
+      background-image:
+        radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,58,237,.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(6,182,212,.1) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 35% at 80% 10%, rgba(236,72,153,.08) 0%, transparent 50%);
+    }
+    nav{
+      background:rgba(13,13,20,.85); backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(124,58,237,.2);
+      height:60px; padding:0 2.5rem;
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; z-index:100;
+    }
+    .logo{
+      font-size:1.2rem; font-weight:900; letter-spacing:-.4px;
+      background:linear-gradient(135deg,#a78bfa,#ec4899,#06b6d4);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .nav-r{display:flex;gap:.65rem;}
+    .btn{
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.5rem 1.15rem; border-radius:9px;
+      font-family:var(--font); font-size:.84rem; font-weight:700;
+      cursor:pointer; border:none; transition:all .18s; text-decoration:none;
+    }
+    .btn-outline{background:transparent;color:#a78bfa;border:1.5px solid rgba(124,58,237,.4);}
+    .btn-outline:hover{background:rgba(124,58,237,.12);border-color:#7c3aed;}
+    .btn-violet{background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.4);}
+    .btn-violet:hover{box-shadow:0 6px 22px rgba(124,58,237,.55);transform:translateY(-1px);}
+    .btn-lg{padding:.78rem 2rem;font-size:.95rem;border-radius:12px;}
+    .btn-xl{padding:.9rem 2.2rem;font-size:1rem;border-radius:14px;}
+    .btn-pink{background:linear-gradient(135deg,#ec4899,#f43f5e);color:#fff;box-shadow:0 4px 16px rgba(236,72,153,.4);}
+    .btn-pink:hover{box-shadow:0 6px 22px rgba(236,72,153,.55);transform:translateY(-1px);}
+
+    .hero{
+      display:flex; flex-direction:column; align-items:center;
+      text-align:center; padding:6rem 2rem 4rem; position:relative; z-index:1;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.42rem 1.1rem; border-radius:100px;
+      background:rgba(124,58,237,.12); border:1.5px solid rgba(124,58,237,.3);
+      font-size:.78rem; font-weight:800; margin-bottom:1.75rem;
+      background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(236,72,153,.1));
+    }
+    .badge-dot{
+      width:7px; height:7px; border-radius:50%;
+      background:linear-gradient(135deg,#7c3aed,#ec4899);
+      animation:pulse 2s infinite;
+    }
+    .badge-txt{
+      background:linear-gradient(135deg,#a78bfa,#ec4899);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:800;
+    }
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.75);}}
+    h1{
+      font-size:clamp(2.5rem,6vw,4.8rem); font-weight:900;
+      line-height:1.07; letter-spacing:-2.5px; max-width:760px; margin-bottom:1.3rem;
+    }
+    .g1{background:linear-gradient(135deg,#a78bfa,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .g2{background:linear-gradient(135deg,#ec4899,#f43f5e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .g3{background:linear-gradient(135deg,#06b6d4,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    p.sub{color:#8b8bb0;font-size:1.05rem;max-width:500px;line-height:1.75;margin-bottom:2.5rem;}
+    .btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+
+    .features{
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:1.25rem; padding:1rem 2.5rem 5rem; max-width:1150px; margin:0 auto; position:relative; z-index:1;
+    }
+    .feat{
+      background:var(--card); border:1.5px solid var(--border);
+      border-radius:18px; padding:1.7rem;
+      transition:all .22s; position:relative; overflow:hidden;
+    }
+    .feat-stripe{position:absolute;top:0;left:0;right:0;height:3px;}
+    .fs1{background:linear-gradient(90deg,#7c3aed,#6366f1);}
+    .fs2{background:linear-gradient(90deg,#10b981,#06b6d4);}
+    .fs3{background:linear-gradient(90deg,#f59e0b,#f97316);}
+    .fs4{background:linear-gradient(90deg,#ec4899,#f43f5e);}
+    .fs5{background:linear-gradient(90deg,#06b6d4,#10b981);}
+    .fs6{background:linear-gradient(90deg,#d946ef,#7c3aed);}
+    .feat:hover{border-color:rgba(124,58,237,.4);transform:translateY(-5px);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+    .feat-ico{
+      width:46px;height:46px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem;
+      background:rgba(124,58,237,.12); border:1.5px solid rgba(124,58,237,.2);
+    }
+    .feat h3{font-size:.93rem;font-weight:800;margin-bottom:.4rem;color:#e8e8f5;}
+    .feat p{color:#8b8bb0;font-size:.82rem;line-height:1.65;}
+
+    footer{
+      border-top:1px solid var(--border); text-align:center;
+      padding:1.75rem; color:#555577; font-size:.77rem;
+      background:rgba(13,13,20,.8);
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo">&#128230; StockFlow</div>
+  <div class="nav-r">
+    <a href="/login_page"    class="btn btn-outline">Sign In</a>
+    <a href="/register_page" class="btn btn-violet">Get Started &rarr;</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="badge"><span class="badge-dot"></span><span class="badge-txt">&#127468;&#127472; Smart Inventory System for Kenya</span></div>
+  <h1>
+    <span class="g1">Control</span> your stock.<br>
+    <span class="g2">Grow</span> your business.<br>
+    <span class="g3">100% Offline.</span>
+  </h1>
+  <p class="sub">A vibrant, fast, and secure inventory management system. Add products, track stock, and export reports — no internet required.</p>
+  <div class="btns">
+    <a href="/login_page"    class="btn btn-violet btn-xl">&#128274; Sign In</a>
+    <a href="/register_page" class="btn btn-pink btn-xl">&#9733; Create Free Account</a>
+  </div>
+</section>
+
+<div class="features">
+  <div class="feat"><div class="feat-stripe fs1"></div><div class="feat-ico">&#128230;</div><h3>Real-Time Inventory</h3><p>Monitor all products, quantities and prices from one vibrant dashboard.</p></div>
+  <div class="feat"><div class="feat-stripe fs2"></div><div class="feat-ico">&#128202;</div><h3>Live Analytics</h3><p>Colourful stat cards show total units, stock value and low-stock alerts.</p></div>
+  <div class="feat"><div class="feat-stripe fs3"></div><div class="feat-ico">&#128257;</div><h3>Stock In &amp; Out</h3><p>Adjust stock levels in one click with full colour-coded transaction logs.</p></div>
+  <div class="feat"><div class="feat-stripe fs4"></div><div class="feat-ico">&#128274;</div><h3>Role-Based Access</h3><p>Admin and Staff roles with hashed passwords and session management.</p></div>
+  <div class="feat"><div class="feat-stripe fs5"></div><div class="feat-ico">&#128203;</div><h3>Full Audit Logs</h3><p>Every action logged with colour-coded badges, timestamps and usernames.</p></div>
+  <div class="feat"><div class="feat-stripe fs6"></div><div class="feat-ico">&#128190;</div><h3>100% Offline</h3><p>No cloud. No internet. All data in CSV files on your own machine.</p></div>
+</div>
+
+<footer>&copy; 2026 StockFlow &mdash; Mutai Kiprop Brian &mdash; BSCIT-05-0827/2023 &mdash; Zetech University</footer>
+</body>
+</html>

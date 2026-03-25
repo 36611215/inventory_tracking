@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Brookside",
+    "category": "Milk",
+    "quantity": 80,
+    "unit": "pcs",
+    "price": 60.0,
+    "alert": 5,
+    "updated": "2026-03-25 17:45",
+    "id": 1
+  }
+]
